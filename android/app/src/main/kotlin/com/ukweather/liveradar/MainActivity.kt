@@ -1,4 +1,4 @@
-package com.ukweather.liveradar.weatheruk
+package com.ukweather.liveradar
 
 import io.flutter.embedding.android.FlutterActivity
 

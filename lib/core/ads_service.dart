@@ -9,6 +9,7 @@ class AdsService {
   static String get bannerAdUnitId => AdHelper.bannerAdUnitId;
   static String get largeBannerAdUnitId => AdHelper.largeBannerAdUnitId;
   static String get interstitialAdUnitId => AdHelper.interstitialAdUnitId;
+  static String get appOpenAdUnitId => AdHelper.appOpenAdUnitId;
 
   static Future<void> initialize() async {
     if (_initialized) return;

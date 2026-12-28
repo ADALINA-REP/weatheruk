@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,8 +7,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val keystoreProperties = Properties().apply {
+    val rootProps = rootProject.file("../local.properties")
+    val androidProps = rootProject.file("local.properties")
+    if (rootProps.exists()) {
+        rootProps.inputStream().use { load(it) }
+    } else if (androidProps.exists()) {
+        androidProps.inputStream().use { load(it) }
+    }
+}
+val releaseKeystoreFile = file("D:/cin/KeyStore")
+val hasReleaseSigning = releaseKeystoreFile.exists() &&
+    keystoreProperties.getProperty("keystore.password") != null &&
+    keystoreProperties.getProperty("key.alias") != null &&
+    keystoreProperties.getProperty("key.password") != null
+
 android {
-    namespace = "com.ukweather.liveradar.weatheruk"
+    namespace = "com.ukweather.liveradar"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,8 +37,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.ukweather.liveradar.weatheruk"
+        applicationId = "com.ukweather.liveradar"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,11 +46,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = keystoreProperties.getProperty("keystore.password")
+                keyAlias = keystoreProperties.getProperty("key.alias")
+                keyPassword = keystoreProperties.getProperty("key.password")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
